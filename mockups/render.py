@@ -1,7 +1,7 @@
 """Render dusk mockups of the permanent eave lighting onto the house photos.
 
 Usage: python3 render.py <photos_dir> <out_dir>
-Option A = eaves + half-round dormer (Kit 1 ends at the pool-side rear corner; U-R2 unlit).
+Option A = eaves + half-round dormer (full upper loop, U-R2 lit).
 Option B = eaves only.
 """
 import math, os, sys
@@ -26,8 +26,7 @@ def runs(option):
         ([(1015, 240), (1100, 207), (1265, 465)], 30, 30),        # U-R from C1 lead-in
         ([(1270, 465), (1475, 430), (1497, 600)], 24, 24),        # U-R / U-E corner
     ]
-    if option == 'B':                                             # Option A: U-R2 intentionally unlit
-        rear.append(([(670, 372), (1015, 240)], 30, 30))
+    rear.append(([(670, 372), (1015, 240)], 30, 30))              # U-R2 (lit in both options)
     return {
         'IMG_7958': front,
         'IMG_7959': [([(220, 438), (785, 378)], 24, 24),          # U-E garage side, two planes

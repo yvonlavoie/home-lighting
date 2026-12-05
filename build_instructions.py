@@ -56,11 +56,7 @@ def markups(a):
             + pl([(1040, 255), (1040, 990)], KIT1, dash=True, width=6)
             + pl([(1080, 640), (1080, 990)], KIT2, dash=True, width=6)
             + label(1060, 1060, 'P: C1 + C2', '#222', 44))
-    if a:
-        rear += (pl([(670, 372), (1015, 240)], NOSCOPE, dash=True)
-                 + label(850, 245, 'U-R2 not lit', NOSCOPE, 40) + label(640, 440, 'Kit 1 end', KIT1, 36))
-    else:
-        rear += pl([(670, 372), (1015, 240)], KIT1) + label(820, 255, 'U-R2', KIT1)
+    rear += pl([(670, 372), (1015, 240)], KIT1) + label(820, 255, 'U-R2', KIT1)
     return front, garage, pool, rear
 
 
@@ -106,11 +102,9 @@ def plan_svg(a):
     a0, b0 = P(-26, 24); out.append(f'<text x="{a0}" y="{b0}" font-size="14" font-weight="700" transform="rotate(-90 {a0} {b0})" text-anchor="middle">POOL SIDE (west)</text>')
     a0, b0 = P(62, 14); out.append(f'<text x="{a0}" y="{b0}" font-size="14" font-weight="700" transform="rotate(90 {a0} {b0})" text-anchor="middle">GARAGE SIDE (east)</text>')
     # Kit 1 upper loop (drawn 1 ft inside the outline), counter-clockwise seen from above
-    k1 = [(20, 41.5), (20, 46), (44, 46), (44, 1), (1, 1), (1, 39)] + ([] if a else [(19, 39)])
+    k1 = [(20, 41.5), (20, 46), (44, 46), (44, 1), (1, 1), (1, 39), (19, 39)]
     out.append(poly(k1, KIT1, w=5, arrow=True))
     if a:
-        out.append(poly([(1, 39), (19, 39)], NOSCOPE, dash=True, w=4))
-        out.append(txt(10, 37.6, 'U-R2 not lit (planned)', NOSCOPE, 11))
         cx, cy = P(23, 1); r = 4 * s
         out.append(f'<path d="M{cx - r},{cy} A{r},{r * 0.7} 0 0 1 {cx + r},{cy}" fill="none" stroke="{KIT1}" stroke-width="5"/>')
         out.append(txt(23, 6.5, 'U-A half-round dormer', KIT1, 11))
@@ -125,7 +119,7 @@ def plan_svg(a):
     out.append(txt(7, -1.8, 'J (extension cable)', KIT2, 10, 400))
     # section labels
     for x, y, t, c in [(32, 44.8, 'U-R1', KIT1), (41.5, 17, 'U-E', KIT1), (35, 2.8, 'U-F', KIT1), (5, 17, 'U-W', KIT1),
-                       *([] if a else [(5, 41.6, 'U-R2', KIT1)]), (-1, 50, 'L-R', KIT2), (-23, 30, 'L-W', KIT2), (-10, -2, 'L-F', KIT2),
+                       (5, 41.6, 'U-R2', KIT1), (-1, 50, 'L-R', KIT2), (-23, 30, 'L-W', KIT2), (-10, -2, 'L-F', KIT2),
                        (34, -8, 'L-P', KIT2)]:
         out.append(txt(x, y, t, c, 12))
     # power point
@@ -134,7 +128,7 @@ def plan_svg(a):
     out.append(txt(23, 50.5, 'P = power point: C1 + C2 controllers', '#222', 11, 400, 'start'))
     out.append(txt(23, 52.3, 'shared outdoor GFCI, rear inside corner', '#222', 11, 400, 'start'))
     # end markers
-    for (x, y, t, c) in ([(5 if a else 17, 42.3, 'Kit 1 end', KIT1)] + [(18.5, -8.2, 'Kit 2 end', KIT2)]):
+    for (x, y, t, c) in ([(17, 42.3, 'Kit 1 end', KIT1)] + [(18.5, -8.2, 'Kit 2 end', KIT2)]):
         out.append(txt(x, y, t, c, 10, 400))
     return f'<svg viewBox="0 0 {98 * s} {72 * s}" class="plan">{"".join(out)}</svg>'
 
@@ -144,13 +138,13 @@ def build(a):
     title = ('Option A: Eaves + Half-Round Dormer' if a else 'Option B: Eaves Only (no dormer)')
     sfx = '' if a else '_noarch'
     front, garage, pool, rear = markups(a)
-    k1_planned = '~190' if a else '~188'
-    k1_spare = '~10 (cut off at the pool-side rear corner)' if a else '~12 (cut off at the end)'
-    upper_total = '~190 (178&ndash;200)' if a else '~188 (175&ndash;195)'
-    lit_total = '~307' if a else '~305'
-    hours = '15&ndash;21' if a else '14&ndash;20'
+    k1_planned = '~183' if a else '~165'
+    k1_spare = '~17 (cut off at the end)' if a else '~35 (cut off at the end)'
+    upper_total = '~183 (165&ndash;200)' if a else '~165 (150&ndash;180)'
+    lit_total = '~303' if a else '~285'
+    hours = '14&ndash;20' if a else '13&ndash;19'
 
-    arch_row = ('<tr><td>U-A</td><td>Half-round dormer: climb ~1.5 ft up the roof each side + curved trim (~17 ft)</td><td>Front</td><td>~20</td><td>~14</td><td></td></tr>'
+    arch_row = ('<tr><td>U-A</td><td>Half-round dormer: climb ~1.5 ft up the roof each side + curved trim (~15 ft)</td><td>Front</td><td>~18</td><td>~13</td><td></td></tr>'
                 if a else '')
     arch_step = '''
 <h3>4.4 U-A: half-round dormer (Option A only)</h3>
@@ -160,14 +154,34 @@ def build(a):
 <li>Turn the strip up the roof to the dormer base, about 1.5 ft. Hold it down with <b>non-penetrating shingle-tab clips</b>. <b>Never screw through shingles.</b></li>
 <li>Follow the <b>outer face of the curved white trim</b> around the arch. Keep the same offset from the trim edge all the way round so the curve reads cleanly from the street. Pre-drill and screw <b>every pod</b>. Add a cable clip mid-span wherever the cable lifts off the curve.</li>
 <li>At the right base, come back down the roof (shingle-tab clips) to the eave and carry on with U-F toward the pool side.</li>
-<li>Expect about 12&ndash;14 pods on the arch. Check from the street that the arch is centred and even before moving on.</li>
+<li>Expect about 10&ndash;12 pods on the arch. Check from the street that the arch is centred and even before moving on.</li>
 </ol>''' if a else ''
-    r2_step = ('<li><b>Planned end:</b> Kit 1 <b>ends at the pool-side rear corner</b>, where U-W meets the rear wall. Place the last pod within about 3 in of the corner. <b>Do not continue onto U-R2</b>, even if strip is left over: a partly lit U-R2 looks unfinished. U-R2 stays unlit by design. Cut the excess (about 10 ft) at the nearest cut mark (step 4.6).</li>'
+    r2_step = ('<li><b>U-R2</b> (rear, pool-side part): continue toward P and stop about 6 in before the lead-in point. Cut the excess (~17 ft) at the nearest cut mark (step 4.6). <b>Fallback only if the footage check in section 1 failed:</b> end Kit 1 at the pool-side rear corner instead, with the last pod within about 3 in of the corner, and leave U-R2 unlit. Never light part of U-R2: a partly lit U-R2 looks unfinished.</li>'
                if a else
-               '<li><b>U-R2</b> (rear, pool-side part): continue toward P and stop about 6 in before the lead-in point. Cut the excess (~12 ft) at the nearest cut mark (step 4.6).</li>')
-    decision = ('''<p class="note"><b>Option A footage check:</b> Kit 1 has a <b>planned end at the pool-side rear corner</b>, so U-R2 (~18 ft) is not lit. Measured U-R1 + U-E + U-F + U-A + U-W must be <b>200 ft or less</b>; about 10 ft of slack is expected. If it is over 200 ft, <b>stop and call the owner before mounting</b>: the run would end on U-W, which is visible from the patio.</p>'''
+               '<li><b>U-R2</b> (rear, pool-side part): continue toward P and stop about 6 in before the lead-in point. Cut the excess (~35 ft) at the nearest cut mark (step 4.6).</li>')
+    decision = ('''<p class="note"><b>Option A footage check:</b> Kit 1 lights the full upper loop, including U-R2. Measured U-R1 + U-E + U-F + U-A + U-W + U-R2 must be <b>200 ft or less</b>; about 17 ft of slack is expected. If it is over 200 ft, <b>call the owner before mounting</b>. The fallback is to end Kit 1 at the pool-side rear corner and leave U-R2 (~18 ft) unlit, which works as long as the total without U-R2 is 200 ft or less.</p>'''
                 if a else
-                '''<p class="note"><b>Option B footage check:</b> measured U-R1 + U-E + U-F + U-W + U-R2 must be 200 ft or less. If it is more, the run ends short on U-R2 by the difference; call the owner if that is over 10 ft.</p>''')
+                '''<p class="note"><b>Option B footage check:</b> measured U-R1 + U-E + U-F + U-W + U-R2 must be 200 ft or less; about 35 ft of slack is expected. If it is more, the run ends short on U-R2 by the difference; call the owner if that is over 10 ft.</p>''')
+
+    drv_mat = (' <b>Optional:</b> 1 eufy Driver Module for Kit 1, if the owner bought one. Keep it sealed until the check in step 4.2.' if a else '')
+    drv_test = ('''<li><b>Optional Driver Module check (Kit 1 only):</b> Kit 1 is over 150 ft, so its far end may be dimmer than the start. Do this check <b>without</b> the Driver Module. Power the full uncut Kit 1 strip, set warm white at 100% brightness, and compare the last few pods with the first few.
+<ul><li><b>Far end looks the same:</b> do not use the module. Give it back to the owner <b>still sealed</b> so it can be returned.</li>
+<li><b>Far end visibly dimmer or a different shade:</b> fit the Driver Module to Kit 1 as the eufy instructions show, then repeat the check. It needs eufy app 5.7.0 or later and light firmware 3.0.7.5 or later.</li></ul></li>''' if a else '')
+    drv_mount = (' If the Driver Module is used (step 4.2), connect it at P as the eufy instructions show.' if a else '')
+    drv_hand = ('<li>Driver Module: either installed on Kit 1, or handed back to the owner still sealed.</li>' if a else '')
+
+    canopy_section = '''
+<h3>2.1 Why the garage canopy G is not in scope</h3>
+<p>The canopy over the garage door (G, about 24 ft of edge, garage side, east) is left unlit. <b>Do not try to add it to Kit 2</b>, or to Kit 1, on site. Each kit is one continuous run from P, and neither run can reach G within the product limits.</p>
+<table>
+<tr><th>Way to reach G</th><th>Why it does not work</th></tr>
+<tr><td>Continue Kit 2 from its end at the porch</td><td>Kit 2 ends at the right base of the porch gable (as seen from the street). From there to the canopy is roughly 45&ndash;55 ft of unlit cable: back along the porch to its garage-side end, round the front corner, then along the garage-side brick wall, past the electrical meter, to the canopy. Even if the porch run were reversed to end at its garage-side end, the gap would still be about 30&ndash;35 ft. Kit 2 already uses about 20&ndash;30 ft of its <b>30 ft extension limit</b> (the lead-in at P plus jumper J), so at most about 10 ft is left. The spare strip cannot bridge the gap instead of cable: that stretch is bare two-storey brick wall with no lower eave to mount it on, so it would be a lit line across the wall.</td></tr>
+<tr><td>Start Kit 2 at G instead of the wing</td><td>Kit 2 starts at P and runs <b>west</b> toward the pool side. G is <b>east</b> of P. Going to G first means about 25&ndash;30 ft of cable from P along the rear to the canopy, then the same distance back past P to reach L-R. That is more than double the 30 ft limit.</td></tr>
+<tr><td>Branch from P or split the run</td><td>The S4 has <b>no Y-splits or branches</b>. One controller drives one continuous run.</td></tr>
+<tr><td>Use Kit 2's leftover strip (~75 ft)</td><td>The leftover strip has no controller of its own once it is cut off, and <b>leftover strip cannot be added to the other kit or run as a separate piece</b> from the same controller.</td></tr>
+<tr><td>Add it to Kit 1</td><td>Kit 1 is on the upper eave, about 20&ndash;22 ft up; the canopy is at the lower level. Kit 1 also has only about 17 ft of slack in Option A, against about 24 ft for the canopy plus the drop down to it and back, and it would have to leave the upper eave partway round the loop.</td></tr>
+</table>
+<p class="note">Lighting G would need a <b>separate third controller and its own outdoor GFCI supply</b> near the garage. That is not part of this job. If the owner asks about it on site, refer them to this section; do not improvise a connection.</p>'''
 
     html = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><title>Installation Instructions: Permanent Eave Lights, {title}</title>
 <style>
@@ -204,26 +218,26 @@ figure {{ margin: 4pt 0 10pt; break-inside: avoid; }} figcaption {{ font-size: 8
 <div class="box"><b>Job summary</b>
 <table>
 <tr><th>Lights (owner supplied)</th><td>2 &times; eufy Permanent Outdoor Lights S4, 200 ft, 144 RGBWW pods per kit (400 ft total)</td></tr>
-<tr><th>Kit 1 (Upper)</th><td>{'2nd-storey eaves plus the half-round dormer on the front roof, ending at the pool-side rear corner (U-R2 unlit by design, about 10 ft of slack)' if a else 'All 2nd-storey eaves'}. One continuous run from power point P.</td></tr>
+<tr><th>Kit 1 (Upper)</th><td>{'All 2nd-storey eaves plus the half-round dormer on the front roof' if a else 'All 2nd-storey eaves'}. One continuous run from power point P.</td></tr>
 <tr><th>Kit 2 (Lower)</th><td>One-storey wing eaves (rear, pool side, front), then a jumper cable to the front porch, lit as a full gable triangle.</td></tr>
-<tr><th>Not in scope</th><td>{'Garage canopy (G); rear upper eave U-R2 (planned end).' if a else 'Garage canopy (G) and the half-round dormer on the front roof.'}</td></tr>
+<tr><th>Not in scope</th><td>{'Garage canopy (G), see section 2.1.' if a else 'Garage canopy (G) and the half-round dormer on the front roof.'}</td></tr>
 <tr><th>Lit footage</th><td>{lit_total} linear ft of 400 ft available</td></tr>
 <tr><th>Crew &amp; time</th><td>2 installers, one full day on site ({hours} person-hours)</td></tr>
 <tr><th>Power</th><td>One outdoor GFCI duplex with in-use cover at P (rear inside corner, by the AC unit). Both controllers plug in here.</td></tr>
 </table></div>
 
 <h2 class="pb">1. Footage plan (linear feet)</h2>
-<p>The lights follow the roofline, so all quantities are <b>linear feet</b>. The estimates are scaled from photos and an aerial image and are accurate to about &plusmn;10%. <b>Measure every section on site and fill in the "Measured" column before mounting anything.</b> Pods average 0.72 per foot (144 per 200 ft).</p>
+<p>The lights follow the roofline, so all quantities are <b>linear feet</b>. The estimates are scaled from photos and overhead images, cross-checked against two parked cars, the 6 ft patio door and the 16 ft garage door, and are accurate to about &plusmn;10%. <b>Measure every section on site and fill in the "Measured" column before mounting anything.</b> Pods average 0.72 per foot (144 per 200 ft).</p>
 <h3><span class="k1">Kit 1: Upper</span> (counter-clockwise seen from above, starting and ending at P)</h3>
 <table>
 <tr><th>ID</th><th>Section</th><th>Elevation</th><th>Est. ft</th><th>Est. pods</th><th>Measured ft</th></tr>
 <tr><td>lead-in</td><td>Extension cable from controller C1 up the rear inside corner beside the downspout to the upper eave (unlit)</td><td>Rear</td><td>~22 (2 &times; 12 ft cables)</td><td>0</td><td></td></tr>
-<tr><td>U-R1</td><td>Rear upper eave: bump-out side face and rear face to the garage-side corner</td><td>Rear</td><td>~32</td><td>~23</td><td></td></tr>
-<tr><td>U-E</td><td>Garage-side upper eave, two wall planes with a step</td><td>Garage side</td><td>~47</td><td>~34</td><td></td></tr>
-<tr><td>U-F</td><td>Front upper eave</td><td>Front</td><td>~45</td><td>~32</td><td></td></tr>
+<tr><td>U-R1</td><td>Rear upper eave: bump-out side face and rear face to the garage-side corner</td><td>Rear</td><td>~34</td><td>~24</td><td></td></tr>
+<tr><td>U-E</td><td>Garage-side upper eave, two wall planes with a step</td><td>Garage side</td><td>~42</td><td>~30</td><td></td></tr>
+<tr><td>U-F</td><td>Front upper eave</td><td>Front</td><td>~40</td><td>~29</td><td></td></tr>
 {arch_row}
-<tr><td>U-W</td><td>Pool-side upper eave, above the one-storey wing roof (work from that roof)</td><td>Pool side</td><td>~46</td><td>~33</td><td></td></tr>
-{'<tr><td>U-R2</td><td><b>Not lit in Option A</b> (planned end): rear upper eave, pool-side part</td><td>Rear</td><td>0 (~18 unlit)</td><td>0</td><td></td></tr>' if a else '<tr><td>U-R2</td><td>Rear upper eave, pool-side part, back toward P</td><td>Rear</td><td>~18</td><td>~13</td><td></td></tr>'}
+<tr><td>U-W</td><td>Pool-side upper eave, above the one-storey wing roof (work from that roof)</td><td>Pool side</td><td>~31</td><td>~22</td><td></td></tr>
+<tr><td>U-R2</td><td>Rear upper eave, pool-side part, back toward P</td><td>Rear</td><td>~18</td><td>~13</td><td></td></tr>
 <tr><th></th><th>Kit 1 lit total</th><th></th><th>{upper_total}</th><th></th><th></th></tr>
 </table>
 {decision}
@@ -231,19 +245,19 @@ figure {{ margin: 4pt 0 10pt; break-inside: avoid; }} figcaption {{ font-size: 8
 <table>
 <tr><th>ID</th><th>Section</th><th>Elevation</th><th>Est. ft</th><th>Est. pods</th><th>Measured ft</th></tr>
 <tr><td>lead-in</td><td>Controller C2 to the one-storey rear eave (adapter cord if it reaches; otherwise extension cable)</td><td>Rear</td><td>~6&ndash;8</td><td>0</td><td></td></tr>
-<tr><td>L-R</td><td>Rear one-storey eave, heading toward the pool side</td><td>Rear</td><td>~28</td><td>~20</td><td></td></tr>
+<tr><td>L-R</td><td>Rear one-storey eave, heading toward the pool side</td><td>Rear</td><td>~35</td><td>~25</td><td></td></tr>
 <tr><td>L-W</td><td>One-storey wing eave along the pool side</td><td>Pool side</td><td>~30</td><td>~22</td><td></td></tr>
-<tr><td>L-F</td><td>One-storey wing front eave, to the brick corner</td><td>Front</td><td>~22</td><td>~16</td><td></td></tr>
+<tr><td>L-F</td><td>One-storey wing front eave, to the brick corner</td><td>Front</td><td>~18</td><td>~13</td><td></td></tr>
 <tr><td>J</td><td>Jumper: extension cable along the front brick wall from the wing to the porch (unlit)</td><td>Front</td><td>~13&ndash;14</td><td>0</td><td></td></tr>
 <tr><td>L-P</td><td>Porch, full gable triangle: side return, full front fascia (including the gable base) to the far end, ~5 ft hidden return under the porch soffit, then up the left rake and down the right rake</td><td>Front</td><td>~37 visible + ~5 hidden</td><td>~27 + ~4</td><td></td></tr>
-<tr><th></th><th>Kit 2 strip used</th><th></th><th>~122 (~117 visible)</th><th>~88</th><th></th></tr>
+<tr><th></th><th>Kit 2 strip used</th><th></th><th>~125 (~120 visible)</th><th>~90</th><th></th></tr>
 </table>
 
 <h3>Strip usage per kit</h3>
 <table>
 <tr><th>Kit</th><th>Strip available</th><th>Planned lit</th><th>Extension cable (max 30 ft per kit)</th><th>Spare strip cut off (return to owner)</th></tr>
 <tr><td class="k1">Kit 1 Upper</td><td class="num">200 ft</td><td class="num">{k1_planned} ft</td><td>Lead-in only: 2 &times; 12 ft = 24 ft</td><td>{k1_spare}</td></tr>
-<tr><td class="k2">Kit 2 Lower</td><td class="num">200 ft</td><td class="num">~122 ft</td><td>J: 1 &times; 12 ft (or 2 &times; 12 ft if J is over 11.5 ft; then C2 must need no lead-in cable), plus 1 pair of S4 splicers</td><td>~78 ft</td></tr>
+<tr><td class="k2">Kit 2 Lower</td><td class="num">200 ft</td><td class="num">~125 ft</td><td>J: 1 &times; 12 ft (or 2 &times; 12 ft if J is over 11.5 ft; then C2 must need no lead-in cable), plus 1 pair of S4 splicers</td><td>~75 ft</td></tr>
 </table>
 
 <div class="warn"><b>Product limits (eufy S4), do not exceed:</b>
@@ -259,22 +273,23 @@ figure {{ margin: 4pt 0 10pt; break-inside: avoid; }} figcaption {{ font-size: 8
 
 <h2 class="pb">2. Run plan</h2>
 {plan_svg(a)}
-<p style="font-size:8.5pt">Schematic, not to scale. <span class="k1">Orange = Kit 1 (upper eaves)</span>, <span class="k2">blue = Kit 2 (lower eaves and porch)</span>, dashed = unlit extension cable (thin blue dashed at the porch = hidden return under the porch soffit), grey = not in scope{' or planned unlit (U-R2)' if a else ''}. Arrows show the run direction from the controller.</p>
+<p style="font-size:8.5pt">Schematic, not to scale. <span class="k1">Orange = Kit 1 (upper eaves)</span>, <span class="k2">blue = Kit 2 (lower eaves and porch)</span>, dashed = unlit extension cable (thin blue dashed at the porch = hidden return under the porch soffit), grey = not in scope. Arrows show the run direction from the controller.</p>
 <figure><img src="{img('House overview.png')}" style="width:55%"><figcaption>Aerial reference (north up). The street is at the top right, the driveway and garage at the bottom right, the pool on the left.</figcaption></figure>
+{canopy_section if a else ''}
 
 <h2 class="pb">3. Sections marked on site photos</h2>
 <div class="one">
 <figure>{marked_photo('IMG_7958', front)}<figcaption>Front (north). U-F{' and U-A' if a else ''} = Kit 1. L-F, J and L-P = Kit 2. The porch is lit as a full triangle: the whole fascia including the gable base, then a hidden return under the porch soffit (thin dashed) to the left rake, up to the peak and down the right rake.</figcaption></figure>
 <figure>{marked_photo('IMG_7959', garage)}<figcaption>Garage side (east). U-E follows both wall planes and the step between them. The garage canopy G is not in scope.</figcaption></figure>
 <figure>{marked_photo('IMG_7960', pool)}<figcaption>Pool side (west). L-W is worked from the patio. U-W is worked from the one-storey roof.</figcaption></figure>
-<figure>{marked_photo('IMG_7961', rear)}<figcaption>Rear (south). Power point P with both controllers. The Kit 1 lead-in runs up beside the downspout{'. Kit 1 ends at the pool-side corner; U-R2 (grey dashed) is unlit by design' if a else ''}.</figcaption></figure>
+<figure>{marked_photo('IMG_7961', rear)}<figcaption>Rear (south). Power point P with both controllers. The Kit 1 lead-in runs up beside the downspout. U-R2 brings Kit 1 back to P.</figcaption></figure>
 </div>
 
 <h2 class="pb">4. Installation procedure</h2>
 <h3>4.1 Before install day</h3>
 <ul>
 <li><b>Power:</b> confirm there is an outdoor GFCI duplex with an in-use (bubble) cover at P. If there isn't, the owner arranges a licensed electrical contractor (ESA) to install it first. Installers do not modify house wiring.</li>
-<li><b>Materials from the owner:</b> both S4 kits, <b>3 &times; 12 ft S4 extension cables</b> (4 if J is over 11.5 ft), and <b>1 pair of S4 splicers</b> for J. The splicers were listed as sold out on eufy Canada, so confirm they are on hand before install day.</li>
+<li><b>Materials from the owner:</b> both S4 kits, <b>3 &times; 12 ft S4 extension cables</b> (4 if J is over 11.5 ft), and <b>1 pair of S4 splicers</b> for J. The splicers were listed as sold out on eufy Canada, so confirm they are on hand before install day.{drv_mat}</li>
 <li><b>Weather:</b> no roof work on snow, ice or frost. Store the strips in a heated vehicle until use, because cold cable is stiff and kinks easily. The adhesive pads do not bond reliably in winter, so <b>every pod is screwed</b>.</li>
 <li><b>Daylight:</b> about 8.5 h in December. Start the upper level (Kit 1) first thing.</li>
 </ul>
@@ -284,6 +299,7 @@ figure {{ margin: 4pt 0 10pt; break-inside: avoid; }} figcaption {{ font-size: 8
 <li>Walk all four elevations with these pages. Confirm the section IDs, P and the jumper route J.</li>
 <li>Measure every section with a laser or measuring wheel and fill in the "Measured" column. Apply the footage check in section 1.</li>
 <li><b>Bench test before mounting:</b> on the ground, connect each strip to its controller and power adapter. Pair both in the eufy app according to the kit manual. Confirm every pod lights in white and in colour. Label the reels "Kit 1: Upper" and "Kit 2: Lower". <b>Do not cut anything yet.</b></li>
+{drv_test}
 </ol>
 
 <h3>4.3 Mounting standard (applies to every section)</h3>
@@ -298,7 +314,7 @@ figure {{ margin: 4pt 0 10pt; break-inside: avoid; }} figcaption {{ font-size: 8
 
 <h3>4.4 <span class="k1">Kit 1: Upper</span></h3>
 <ol>
-<li>Mount controller <b>C1</b> at P, at least 18 in above grade, clear of the AC unit and gas meter. Plug it into the GFCI under the in-use cover.</li>
+<li>Mount controller <b>C1</b> at P, at least 18 in above grade, clear of the AC unit and gas meter. Plug it into the GFCI under the in-use cover.{drv_mount}</li>
 <li><b>Lead-in:</b> 2 &times; 12 ft extension cables up the rear inside corner, beside the downspout (not fastened to it), to the upper eave. Clip every 16&ndash;18 in.</li>
 <li><b>U-R1:</b> start the strip at the top of the lead-in. Run along the bump-out's side face, around the corner, along the rear face to the garage-side corner.</li>
 <li><b>U-E:</b> follow both wall planes and the step on the garage side. Keep ladders clear of the electrical meter and the garage canopy.</li>
@@ -325,7 +341,7 @@ figure {{ margin: 4pt 0 10pt; break-inside: avoid; }} figcaption {{ font-size: 8
 <li>Keep the rake pods at the same offset as on the fascia so the triangle reads as one clean shape.</li>
 </ol>
 A closed triangle plus the fascia either side cannot be traced in one pass without doubling back. The hidden return under the soffit replaces an extra extension cable, which would exceed the 30 ft limit.</li>
-<li>Power on and check, then cut the excess (about 78 ft) at the nearest cut mark after the right base of the gable. Seal the end and give the leftover strip to the owner.</li>
+<li>Power on and check, then cut the excess (about 75 ft) at the nearest cut mark after the right base of the gable. Seal the end and give the leftover strip to the owner.</li>
 </ol>
 
 <h3>4.6 Cutting, final test and app setup</h3>
@@ -349,9 +365,9 @@ A closed triangle plus the fascia either side cannot be traced in one pass witho
 <table>
 <tr><th>Task</th><th>Person-hours</th></tr>
 <tr><td>Site walk, measuring, bench test</td><td>2&ndash;3</td></tr>
-<tr><td>Kit 1: lead-in and upper eaves (~188 ft)</td><td>8&ndash;11</td></tr>
+<tr><td>Kit 1: lead-in and upper eaves (~165 ft)</td><td>7&ndash;10</td></tr>
 {'<tr><td>Kit 1: half-round dormer (roof access, curved run)</td><td>1&ndash;1.5</td></tr>' if a else ''}
-<tr><td>Kit 2: lower eaves, jumper, porch triangle (~122 ft)</td><td>3.5&ndash;4.5</td></tr>
+<tr><td>Kit 2: lower eaves, jumper, porch triangle (~125 ft)</td><td>3.5&ndash;4.5</td></tr>
 <tr><td>Cutting, final test, app setup, clean-up</td><td>1&ndash;2</td></tr>
 <tr><th>Total</th><th>{hours}</th></tr>
 </table>
@@ -360,10 +376,11 @@ A closed triangle plus the fascia either side cannot be traced in one pass witho
 <ul class="check">
 <li>Every pod screwed into the fascia; no fasteners in gutters, shingles or soffit vents.</li>
 <li>Both kits light fully in white and in colour; no flicker.</li>
+{drv_hand}
 <li>Cut ends sealed; connectors pointing down with drip loops.</li>
 <li>Lead-ins and the jumper clipped neatly; in-use cover closes over both plugs.</li>
 <li>App devices named, grouped and scheduled; owner shown how to use them.</li>
-<li>Leftover strip (about 78 ft from Kit 2 and {'10' if a else '12'} ft from Kit 1) and unused cables given to the owner.</li>
+<li>Leftover strip (about 75 ft from Kit 2 and {'17' if a else '35'} ft from Kit 1) and unused cables given to the owner.</li>
 <li>Gutters and ground cleared of debris; photos taken of all four elevations at dusk.</li>
 </ul>
 
@@ -374,7 +391,7 @@ A closed triangle plus the fascia either side cannot be traced in one pass witho
 <figure><img src="{img('mockups/IMG_7958' + sfx + '_holiday.jpg')}" style="width:100%"><figcaption>Front, holiday colours (an app scene; no change to the install).</figcaption></figure>
 <figure><img src="{img('mockups/IMG_7959_warmwhite.jpg')}" style="width:100%"><figcaption>Garage side: upper eave only.</figcaption></figure>
 <figure><img src="{img('mockups/IMG_7960_warmwhite.jpg')}" style="width:100%"><figcaption>Pool side: upper and lower eaves.</figcaption></figure>
-<figure><img src="{img('mockups/IMG_7961' + sfx + '_warmwhite.jpg')}" style="width:100%"><figcaption>Rear{': U-R2, the upper eave above the one-storey roof, is unlit by design; Kit 1 ends at the pool-side corner' if a else ''}.</figcaption></figure>
+<figure><img src="{img('mockups/IMG_7961' + sfx + '_warmwhite.jpg')}" style="width:100%"><figcaption>Rear: upper and lower eaves.</figcaption></figure>
 </div>
 </body></html>'''
     html_path = OUT / f'option-{opt}.html'
