@@ -1,5 +1,9 @@
 # home-lighting
 
+![Front of the house at dusk with the planned eave lights in warm white (Option A, with the half-round dormer)](mockups/IMG_7958_warmwhite.jpg)
+
+*Front of the house at dusk, Option A in warm white. This is a mockup, not a photo of the installed lights.*
+
 Plan for permanent eave lighting on a two-storey house in Ottawa, ON, using two owner-supplied **eufy Permanent Outdoor Lights S4** kits (200 ft each). This is a planning project, not software: the scripts only produce documents and images.
 
 ## Outputs
