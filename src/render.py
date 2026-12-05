@@ -1,6 +1,6 @@
 """Render dusk mockups of the permanent eave lighting onto the house photos.
 
-Usage: python3 render.py <photos_dir> <out_dir>
+Usage: python3 src/render.py photos mockups   (run from the project root)
 Option A = eaves + half-round dormer (full upper loop, U-R2 lit).
 Option B = eaves only.
 """

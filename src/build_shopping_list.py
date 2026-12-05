@@ -1,6 +1,6 @@
 """Build the owner's shopping list PDF for Option A (missing equipment, links and prices).
 
-Usage: python3 build_shopping_list.py
+Usage: python3 src/build_shopping_list.py
 Owner-only: this PDF contains pricing. Never merge it into the installer PDFs.
 Prices are estimates: Amazon.ca blocks automated price checks, so each price
 names where it came from. Re-check before buying.
@@ -8,9 +8,10 @@ names where it came from. Re-check before buying.
 import pathlib, subprocess
 from urllib.parse import quote_plus
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'install-pdf'
 OUT.mkdir(exist_ok=True)
+(ROOT / 'dist').mkdir(exist_ok=True)
 CHECKED = '2026-12-05'
 
 
@@ -152,7 +153,7 @@ ul {{ margin: 2pt 0 6pt; padding-left: 16pt; }}
 </body></html>'''
     html_path = OUT / 'shopping-list-A.html'
     html_path.write_text(html)
-    pdf = ROOT / 'Shopping-List-A-with-half-round-dormer.pdf'
+    pdf = ROOT / 'dist' / 'Shopping-List-A-with-half-round-dormer.pdf'
     subprocess.run(['google-chrome', '--headless', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer',
                     f'--print-to-pdf={pdf}', html_path.as_uri()], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -1,13 +1,14 @@
 """Build the installer instruction PDFs (Option A with the half-round dormer, Option B without).
 
-Usage: python3 build_instructions.py
-Needs: mockups rendered by mockups/render.py, photos/ JPGs, google-chrome.
+Usage: python3 src/build_instructions.py
+Needs: mockups rendered by src/render.py, photos/ JPGs, google-chrome.
 """
 import math, pathlib, subprocess
 
-ROOT = pathlib.Path(__file__).resolve().parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'install-pdf'
 OUT.mkdir(exist_ok=True)
+(ROOT / 'dist').mkdir(exist_ok=True)
 
 KIT1 = '#e8890c'   # upper
 KIT2 = '#1f77b4'   # lower
@@ -274,7 +275,7 @@ figure {{ margin: 4pt 0 10pt; break-inside: avoid; }} figcaption {{ font-size: 8
 <h2 class="pb">2. Run plan</h2>
 {plan_svg(a)}
 <p style="font-size:8.5pt">Schematic, not to scale. <span class="k1">Orange = Kit 1 (upper eaves)</span>, <span class="k2">blue = Kit 2 (lower eaves and porch)</span>, dashed = unlit extension cable (thin blue dashed at the porch = hidden return under the porch soffit), grey = not in scope. Arrows show the run direction from the controller.</p>
-<figure><img src="{img('House overview.png')}" style="width:55%"><figcaption>Aerial reference (north up). The street is at the top right, the driveway and garage at the bottom right, the pool on the left.</figcaption></figure>
+<figure><img src="{img('photos/house-overview.png')}" style="width:55%"><figcaption>Aerial reference (north up). The street is at the top right, the driveway and garage at the bottom right, the pool on the left.</figcaption></figure>
 {canopy_section if a else ''}
 
 <h2 class="pb">3. Sections marked on site photos</h2>
@@ -396,7 +397,7 @@ A closed triangle plus the fascia either side cannot be traced in one pass witho
 </body></html>'''
     html_path = OUT / f'option-{opt}.html'
     html_path.write_text(html)
-    pdf = ROOT / ('Installation-Instructions-A-with-half-round-dormer.pdf' if a else 'Installation-Instructions-B-eaves-only.pdf')
+    pdf = ROOT / 'dist' / ('Installation-Instructions-A-with-half-round-dormer.pdf' if a else 'Installation-Instructions-B-eaves-only.pdf')
     subprocess.run(['google-chrome', '--headless', '--no-sandbox', '--disable-gpu', '--allow-file-access-from-files',
                     '--no-pdf-header-footer', f'--print-to-pdf={pdf}', html_path.as_uri()], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

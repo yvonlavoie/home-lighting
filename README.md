@@ -10,13 +10,13 @@ Plan for permanent eave lighting on a two-storey house in Ottawa, ON, using two 
 
 | File | What it is | Audience |
 |---|---|---|
-| `Installation-Instructions-A-with-half-round-dormer.pdf` | Option A: eaves plus the half-round dormer on the front roof | Installers |
-| `Installation-Instructions-B-eaves-only.pdf` | Option B: eaves only | Installers |
+| `dist/Installation-Instructions-A-with-half-round-dormer.pdf` | Option A: eaves plus the half-round dormer on the front roof | Installers |
+| `dist/Installation-Instructions-B-eaves-only.pdf` | Option B: eaves only | Installers |
 | `mockups/*.jpg` | Dusk renders of the lights on the house photos | Owner and installers |
 | `lighting-estimate.md` | Owner estimate, including pricing | Owner only |
-| `Shopping-List-A-with-half-round-dormer.pdf` | Equipment to buy for Option A beyond the two kits, with Amazon.ca links and estimated prices | Owner only |
+| `dist/Shopping-List-A-with-half-round-dormer.pdf` | Equipment to buy for Option A beyond the two kits, with Amazon.ca links and estimated prices | Owner only |
 
-The installer PDFs never contain pricing; prices live only in the owner files. They are the source of truth for footage and run layout. `lighting-estimate.md` is out of date: it still has the older footage figures and the old "Kit 1 runs out" plan.
+The installer PDFs never contain pricing; prices live only in the owner files. They are the source of truth for footage and run layout. `lighting-estimate.md` follows the same figures (updated 2026-12-05); if they ever disagree, the PDFs win.
 
 ## The plan in brief
 
@@ -38,16 +38,18 @@ Footage is estimated from the photos and two overhead images (about ±10%). The 
 ## Repository layout
 
 ```
-photos/                  1600×1200 JPGs converted from the IMG_*.HEIC originals
+dist/                    finished PDFs (installer instructions A and B, owner shopping list)
+photos/                  house photos: IMG_*.HEIC originals and their 1600×1200 JPGs, plus overhead images
   IMG_7958.jpg           front (north)
   IMG_7959.jpg           garage side (east)
   IMG_7960.jpg           pool side (west)
   IMG_7961.jpg           rear (south), with power point P
+  house-overview.png     overhead close-up of the house, north up
   GoogleMaps-overhead.png  wider overhead view with the street, for scale checks
-House overview.png       overhead close-up of the house, north up
-mockups/render.py        draws the light pods on the photos
-build_instructions.py    builds both installer PDFs (HTML printed with headless Chrome)
-build_shopping_list.py   builds the Option A shopping list PDF (owner only, has prices)
+mockups/                 rendered dusk mockups (JPG)
+src/render.py            draws the light pods on the photos
+src/build_instructions.py  builds both installer PDFs (HTML printed with headless Chrome)
+src/build_shopping_list.py builds the Option A shopping list PDF (owner only, has prices)
 install-pdf/             intermediate HTML for each option
 ```
 
@@ -57,18 +59,18 @@ Needs Python 3 with Pillow and numpy, ImageMagick, `google-chrome`, and poppler.
 
 ```bash
 # 1. HEIC originals -> JPG (only if the photos change)
-for f in IMG_*.HEIC; do convert "$f" -auto-orient -resize 1600x1600 "photos/${f%.HEIC}.jpg"; done
+for f in photos/IMG_*.HEIC; do convert "$f" -auto-orient -resize 1600x1600 "${f%.HEIC}.jpg"; done
 
 # 2. Render the mockups (Option B variants are *_noarch_*)
-python3 mockups/render.py photos mockups
+python3 src/render.py photos mockups
 
 # 3. Build both installer PDFs
-python3 build_instructions.py
+python3 src/build_instructions.py
 
 # 4. Build the Option A shopping list (owner only)
-python3 build_shopping_list.py
+python3 src/build_shopping_list.py
 ```
 
-After any change, render the PDF pages to PNG (`pdftoppm -r 40 -png <pdf> <prefix>`) and look at them: page overflow and overlapping labels only show up visually.
+After any change, render the PDF pages to PNG (`pdftoppm -r 40 -png dist/<pdf> <prefix>`) and look at them: page overflow and overlapping labels only show up visually.
 
-**Traced rooflines are duplicated.** The photo-coordinate polylines live in both `mockups/render.py` (`runs()`) and `build_instructions.py` (`markups()`), as does the `ARCH` dormer shape. Change one, change both.
+**Traced rooflines are duplicated.** The photo-coordinate polylines live in both `src/render.py` (`runs()`) and `src/build_instructions.py` (`markups()`), as does the `ARCH` dormer shape. Change one, change both.
